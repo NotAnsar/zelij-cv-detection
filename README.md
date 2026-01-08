@@ -1,158 +1,218 @@
-# Moroccan Zellige Detector Web App
+# Moroccan Zellige Detector with Distance Estimation
 
-A modern web application for detecting Moroccan Zellige patterns using YOLOv8 deep learning model.
+A modern web application and standalone tools for detecting Moroccan Zellige patterns using YOLOv8 deep learning, with real-time **distance estimation** capabilities.
 
-## Features
+![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-blue)
+![React](https://img.shields.io/badge/React-18-61dafb)
+![Flask](https://img.shields.io/badge/Flask-Python-green)
+![License](https://img.shields.io/badge/License-MIT-yellow)
+
+## ✨ Features
 
 - 🖼️ **Image Upload Detection**: Upload images and detect Zellige patterns
-- 📹 **Real-time Webcam Detection**: Capture and analyze images from your webcam
+- 📹 **Live Real-time Detection**: Continuous webcam detection with bounding boxes overlay
+- 📏 **Distance Estimation**: Calculate object distance from camera in centimeters
+- 🎯 **Confidence Scores**: View detection confidence for each object
 - 🎨 **Beautiful UI**: Modern, responsive interface with TailwindCSS
 - ⚡ **Fast Inference**: Powered by YOLOv8 for accurate real-time detection
-- 📊 **Detailed Results**: View confidence scores and detection counts
+- 🔄 **Smooth Distance Display**: Kalman filtering for stable distance readings
 
-## Tech Stack
+## 🛠️ Tech Stack
 
 ### Backend
-- Flask (Python web framework)
-- YOLOv8 (Ultralytics)
-- OpenCV (Image processing)
-- Flask-CORS (Cross-origin support)
+
+- **Flask** - Python web framework
+- **YOLOv8** - Ultralytics object detection
+- **OpenCV** - Image processing
+- **Flask-CORS** - Cross-origin support
 
 ### Frontend
-- React 18
-- TailwindCSS (Styling)
-- Axios (API calls)
-- Lucide React (Icons)
-- React Webcam (Camera access)
 
-## Installation
+- **React 18** - UI framework
+- **TailwindCSS** - Styling
+- **Axios** - API calls
+- **Lucide React** - Icons
+- **React Webcam** - Camera access
+
+## 🚀 Quick Start
 
 ### Prerequisites
+
 - Python 3.8+
 - Node.js 16+
-- npm or yarn
+- Webcam (for live detection)
 
-### Backend Setup
+### 1. Backend Setup
 
-1. Install Python dependencies:
 ```bash
+# Install Python dependencies
 pip install -r backend-requirements.txt
-```
 
-2. Ensure `best.pt` model file is in the root directory
-
-3. Start the Flask server:
-```bash
+# Start the Flask server
 python app.py
 ```
 
-The backend will run on `http://localhost:5000`
+Backend runs on `http://localhost:5000`
 
-### Frontend Setup
+### 2. Frontend Setup
 
-1. Navigate to frontend directory:
 ```bash
+# Navigate to frontend
 cd frontend
-```
 
-2. Install dependencies:
-```bash
+# Install dependencies
 npm install
-```
 
-3. Install TailwindCSS and PostCSS:
-```bash
-npm install -D tailwindcss postcss autoprefixer
-```
-
-4. Start the development server:
-```bash
+# Start development server
 npm start
 ```
 
-The frontend will run on `http://localhost:3000`
+Frontend runs on `http://localhost:3000`
 
-## Usage
+## 📖 Usage
 
-### Image Upload Mode
-1. Click on "Upload Image" tab
-2. Select an image containing Moroccan Zellige patterns
-3. Click "Detect Zellige" button
-4. View detection results with bounding boxes and confidence scores
+### Web Application
 
-### Webcam Mode
-1. Click on "Webcam" tab
-2. Allow camera access when prompted
-3. Position the camera to capture Zellige patterns
-4. Click "Capture & Detect" button
-5. View real-time detection results
+#### Image Upload Mode
 
-## API Endpoints
+1. Go to **"Image Upload"** tab
+2. Select an image containing Zellige patterns
+3. Click **"Run AI Detection"**
+4. View results with bounding boxes, confidence scores, and **distance estimation**
 
-### `POST /api/detect`
-Upload an image for detection
-- **Body**: FormData with `image` file
-- **Response**: JSON with detections and annotated image
+#### Live Camera Mode
 
-### `POST /api/detect-webcam`
-Detect from webcam capture
-- **Body**: JSON with base64 encoded image
-- **Response**: JSON with detections and annotated image
+1. Go to **"Live Camera"** tab
+2. Click **"Start Live Detection"**
+3. See real-time detection with:
+   - Green bounding boxes
+   - Distance in centimeters
+   - Confidence percentage
+   - FPS counter
+4. Click **"Stop Live Detection"** when done
 
-### `GET /api/health`
-Check API health status
-- **Response**: JSON with status and model info
+### Standalone Scripts
 
-## Building for Production
+#### Basic Distance Detection
 
-### Frontend Build
 ```bash
-cd frontend
-npm run build
+python distanceWebcam.py
 ```
 
-The Flask app will automatically serve the built React app from the `/` route.
+Simple webcam detection with distance estimation. Press `ESC` to quit.
 
-### Running Production Server
+#### Advanced Detection (with Kalman filtering)
+
 ```bash
-python app.py
+python advanced_distance_detection.py
 ```
 
-Access the app at `http://localhost:5000`
+Features:
 
-## Model Information
+- Kalman filtering for smooth distance
+- Multi-frame averaging
+- Quality score indicators
+- Press `ESC` to quit, `C` to clear tracking
 
-- **Model**: YOLOv8 trained on Moroccan Zellige dataset
-- **File**: `best.pt`
-- **Confidence Threshold**: 0.25
-- **Detection Class**: Moroccan Zellige patterns
+#### Camera Calibration (optional)
 
-## Project Structure
+```bash
+python advanced_distance_detection.py --calibrate
+```
+
+Calibrate your camera with a chessboard pattern for more accurate distance measurements.
+
+## 📡 API Endpoints
+
+| Endpoint             | Method | Description                     |
+| -------------------- | ------ | ------------------------------- |
+| `/api/detect`        | POST   | Upload image for detection      |
+| `/api/detect-webcam` | POST   | Detect from base64 webcam image |
+| `/api/health`        | GET    | Check API status                |
+
+### Example Response
+
+```json
+{
+	"success": true,
+	"image": "data:image/jpeg;base64,...",
+	"detections": [
+		{
+			"class": "zlij",
+			"confidence": 0.87,
+			"bbox": [100, 150, 300, 400],
+			"distance": 45.2
+		}
+	],
+	"count": 1
+}
+```
+
+## 📏 Distance Calibration
+
+For accurate distance measurements, you can adjust these parameters in `app.py` or `distanceWebcam.py`:
+
+```python
+KNOWN_WIDTH = 4.0      # Real object width in cm
+KNOWN_HEIGHT = 12.0    # Real object height in cm
+FOCAL_LENGTH = 700     # Camera focal length (calibrate for your camera)
+```
+
+**Calibration steps:**
+
+1. Place the object at a known distance (e.g., 50 cm)
+2. Measure the pixel width of the detected object
+3. Calculate: `FOCAL_LENGTH = (pixel_width × known_distance) / KNOWN_WIDTH`
+
+## 📁 Project Structure
 
 ```
-yolo-helmet/
-├── app.py                      # Flask backend server
-├── best.pt                     # YOLOv8 trained model
-├── backend-requirements.txt    # Python dependencies
+cv-detection-estimator/
+├── app.py                          # Flask backend with distance API
+├── distanceWebcam.py               # Standalone webcam detection
+├── advanced_distance_detection.py  # Advanced detection with Kalman filter
+├── train.ipynb                     # Model training notebook
+├── best.pt                         # Trained YOLOv8 model
+├── backend-requirements.txt        # Python dependencies
+├── README.md                       # This file
+├── .gitignore                      # Git ignore rules
 ├── frontend/
+│   ├── src/
+│   │   ├── App.js                  # Main React component
+│   │   ├── App.css                 # Styles
+│   │   └── index.js                # Entry point
 │   ├── public/
 │   │   └── index.html
-│   ├── src/
-│   │   ├── App.js             # Main React component
-│   │   ├── App.css
-│   │   ├── index.js
-│   │   └── index.css
 │   ├── package.json
 │   ├── tailwind.config.js
 │   └── postcss.config.js
-├── uploads/                    # Uploaded images (auto-created)
-└── results/                    # Detection results (auto-created)
+├── uploads/                        # Uploaded images (auto-created)
+└── results/                        # Detection results (auto-created)
 ```
 
-## License
+## 🏗️ Production Build
 
-MIT
+```bash
+# Build frontend
+cd frontend
+npm run build
 
-## Credits
+# Run production server (serves React build)
+cd ..
+python app.py
+```
 
-Built with ❤️ using YOLOv8, React, and Flask
+Access at `http://localhost:5000`
+
+## 📄 License
+
+MIT License - feel free to use this project for your own purposes.
+
+## 🙏 Credits
+
+Built with ❤️ using:
+
+- [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics)
+- [React](https://reactjs.org/)
+- [Flask](https://flask.palletsprojects.com/)
+- [TailwindCSS](https://tailwindcss.com/)
